@@ -15,7 +15,7 @@ import {
   THead,
   Tr,
 } from "@/components/ui";
-import { directoryPriorities } from "@/data/students";
+import { getStudentPriority } from "@/data/students";
 import { useDemoStudents } from "@/store/demoStudents";
 import type { PriorityLevel, Student } from "@/data/students";
 import { cn } from "@/lib/utils";
@@ -44,7 +44,7 @@ export function Students() {
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     return pendingStudents.filter((s) => {
-      if (priority !== "ALL" && directoryPriorities[s.id] !== priority) return false;
+      if (priority !== "ALL" && getStudentPriority(s) !== priority) return false;
       if (program !== "ALL" && programName(s) !== program) return false;
       if (q && !(s.name.toLowerCase().includes(q) || s.studentId.toLowerCase().includes(q))) return false;
       return true;
@@ -131,7 +131,7 @@ export function Students() {
           </THead>
           <tbody role="rowgroup">
             {filtered.map((student) => {
-              const level = directoryPriorities[student.id];
+              const level = getStudentPriority(student);
               const isNew = !level;
               const trend = level ? trendFromPriority[level] : { label: "New entry", direction: "flat" as const };
               return (
@@ -183,7 +183,7 @@ export function Students() {
                     </div>
                   </Td>
                   <Td data-label="Trend">
-                    <span className={cn("inline-flex items-center gap-1.5 text-[13px] font-medium", trend.direction === "down" ? "text-rose-300" : "text-muted")}>
+                    <span className={cn("inline-flex items-center gap-1.5 text-[13px] font-medium", trend.direction === "down" ? "text-signal-danger" : "text-signal-neutral")}>
                       {isNew ? null : trend.direction === "down" ? (
                         <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" aria-hidden="true">
                           <path d="M2 5l4.5 4.5L9 7l5 5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />

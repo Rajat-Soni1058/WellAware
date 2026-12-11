@@ -1,14 +1,17 @@
-import { Activity } from "lucide-react";
+import { cn } from "@/lib/utils";
 
-export function Brand({ tagline = false }: { tagline?: boolean }) {
+export function Brand({ tagline = false, inverse = false }: { tagline?: boolean; inverse?: boolean }) {
   return (
     <div className="flex min-w-0 items-center gap-3">
-      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-accent/25 bg-accent-soft text-accent shadow-glow">
-        <Activity className="h-5 w-5" aria-hidden="true" />
-      </span>
+      <img
+        src="/images/wellaware-logo.svg"
+        alt=""
+        aria-hidden="true"
+        className={cn("h-10 w-10 shrink-0 rounded-xl object-contain shadow-glow", inverse && "ring-1 ring-white/15")}
+      />
       <div>
-        <div className="text-[17px] font-bold leading-tight tracking-tight text-ink">WellAware</div>
-        {tagline && <div className="mt-1 text-[11px] leading-snug text-muted">Notice earlier. Support sooner.</div>}
+        <div className={cn("text-[17px] font-bold leading-tight tracking-tight", inverse ? "text-white" : "text-ink")}>WellAware</div>
+        {tagline && <div className={cn("mt-1 text-[11px] leading-snug", inverse ? "text-blue-100" : "text-muted")}>Notice earlier. Support sooner.</div>}
       </div>
     </div>
   );

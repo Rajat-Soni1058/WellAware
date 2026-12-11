@@ -26,6 +26,7 @@ import {
   Card,
   LinkButton,
   PriorityBadge,
+  SemanticBadge,
   SectionLabel,
   SignalChip,
 } from "@/components/ui";
@@ -140,12 +141,12 @@ export function StudentProfile() {
   const priority = result?.prediction;
   const priorityTone =
     priority === "HIGH"
-      ? "bg-rose-400/10 border-rose-400/30"
+      ? "bg-signal-danger-bg border-signal-danger-border"
       : priority === "MEDIUM"
-      ? "bg-amber-400/10 border-amber-400/30"
-      : "bg-emerald-400/10 border-emerald-400/30";
+      ? "bg-signal-warning-bg border-signal-warning-border"
+      : "bg-signal-success-bg border-signal-success-border";
   const priorityText =
-    priority === "HIGH" ? "text-rose-300" : priority === "MEDIUM" ? "text-amber-300" : "text-emerald-300";
+    priority === "HIGH" ? "text-signal-danger" : priority === "MEDIUM" ? "text-signal-warning" : "text-signal-success";
 
   const probabilityRows = priority
     ? [
@@ -301,10 +302,10 @@ export function StudentProfile() {
                     )}
                     <span
                       className={cn(
-                        "relative z-10 mt-0.5 flex h-[27px] w-[27px] shrink-0 items-center justify-center rounded-full ring-4 ring-accent/30",
-                        entry.status === "stable" && "bg-emerald-400/10 text-emerald-300",
-                        entry.status === "watch" && "bg-amber-400/10 text-amber-300",
-                        entry.status === "active" && "bg-rose-400/10 text-rose-300"
+                        "relative z-10 mt-0.5 flex h-[27px] w-[27px] shrink-0 items-center justify-center rounded-full ring-4",
+                        entry.status === "stable" && "bg-signal-success-bg text-signal-success ring-signal-success-border/20",
+                        entry.status === "watch" && "bg-signal-warning-bg text-signal-warning ring-signal-warning-border/20",
+                        entry.status === "active" && "bg-signal-danger-bg text-signal-danger ring-signal-danger-border/20"
                       )}
                     >
                       {entry.status === "stable" ? (
@@ -318,16 +319,12 @@ export function StudentProfile() {
                     <div className="min-w-0 flex-1 rounded-xl border border-line/75 bg-inset px-4 py-3">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <span className="text-[13px] font-semibold text-ink">{entry.week}</span>
-                        <span
-                          className={cn(
-                            "rounded-full px-2 py-0.5 text-[11px] font-semibold",
-                            entry.status === "stable" && "bg-emerald-400/10 text-emerald-300",
-                            entry.status === "watch" && "bg-amber-400/10 text-amber-300",
-                            entry.status === "active" && "bg-rose-400/10 text-rose-300"
-                          )}
+                        <SemanticBadge
+                          tone={entry.status === "stable" ? "success" : entry.status === "watch" ? "warning" : "danger"}
+                          className="rounded-full px-2 py-0.5 text-[11px]"
                         >
                           {entry.label}
-                        </span>
+                        </SemanticBadge>
                       </div>
                       <p className="mt-1 text-[12.5px] text-muted">{entry.detail}</p>
                     </div>

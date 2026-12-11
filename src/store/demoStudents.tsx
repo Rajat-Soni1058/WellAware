@@ -1,10 +1,12 @@
 import { createContext, useCallback, useContext, useMemo, useReducer, type ReactNode } from "react";
-import { directoryPriorities, students as baseStudents, supportActions } from "@/data/students";
+import { getStudentPriority, students as baseStudents, supportActions } from "@/data/students";
 import type { PriorityLevel, Student, SupportAction } from "@/data/students";
 import { checkInOptionLabels, type CheckInOption } from "@/data/checkIns";
 
 export interface SessionSupportAction extends Omit<SupportAction, "priority"> {
   priority?: PriorityLevel;
+  createdAt?: string;
+  completedAt?: string;
   completion?: {
     studentName: string;
     studentNumber: string;
@@ -43,10 +45,10 @@ interface SessionState {
 
 type SessionEvent =
   | { type: "signIn"; organizationName: string }
-  | { type: "saveStudent"; student: Student }
+  | { type: "saveStudent"; student: Student; createdAt: string }
   | { type: "selectOption"; studentId: string; option: CheckInOption | null }
   | { type: "recordCheckIn"; studentId: string; timestamp: string }
-  | { type: "updateActionStatus"; id: string; status: SessionSupportAction["status"]; completedOn: string };
+  | { type: "updateActionStatus"; id: string; status: SessionSupportAction["status"]; completedOn: string; completedAt: string };
 
 function createSession(): SessionState {
   return {
@@ -58,17 +60,32 @@ function createSession(): SessionState {
   };
 }
 
-function newCheckIn(studentId: string): SessionSupportAction {
+function newCheckIn(student: Student, createdAt?: string): SessionSupportAction {
+  const priority = getStudentPriority(student);
   return {
-    id: `check-in-${studentId}`,
-    studentId,
+    id: `check-in-${student.id}`,
+    studentId: student.id,
     type: "check-in",
     status: "pending",
     recommended: "Voluntary check-in",
     due: "Unscheduled",
     assignee: "Support Team",
-    priority: directoryPriorities[studentId],
+    priority,
+    createdAt,
   };
+}
+
+function normalizedStudentId(studentId: string) {
+  return studentId.trim().toLocaleLowerCase();
+}
+
+function sameStudentFallback(
+  a: Pick<Student, "name" | "program" | "year">,
+  b: Pick<Student, "name" | "program" | "year">
+) {
+  return a.name.trim().toLocaleLowerCase() === b.name.trim().toLocaleLowerCase()
+    && a.program.trim().toLocaleLowerCase() === b.program.trim().toLocaleLowerCase()
+    && a.year === b.year;
 }
 
 function upsertAction(actions: SessionSupportAction[], action: SessionSupportAction) {
@@ -89,7 +106,7 @@ function prepareCheckIn(state: SessionState, studentId: string) {
   if (!student || !option || !Object.prototype.hasOwnProperty.call(checkInOptionLabels, option) || existing?.status === "completed") {
     return undefined;
   }
-  return { student, option, action: existing ?? newCheckIn(studentId) };
+  return { student, option, action: existing ?? newCheckIn(student) };
 }
 
 function sessionReducer(state: SessionState, event: SessionEvent): SessionState {
@@ -98,13 +115,27 @@ function sessionReducer(state: SessionState, event: SessionEvent): SessionState 
       return event.organizationName ? { ...state, organizationName: event.organizationName } : state;
     case "saveStudent": {
       const { student } = event;
-      if (state.students.some((item) => item.id === student.id)) {
-        return { ...state, students: state.students.map((item) => item.id === student.id ? student : item) };
-      }
+      const inputStudentId = normalizedStudentId(student.studentId);
+      const existing = state.students.find((item) =>
+        item.id === student.id
+        || (inputStudentId ? normalizedStudentId(item.studentId) === inputStudentId : sameStudentFallback(item, student))
+      );
+      const savedStudent = existing ? { ...student, id: existing.id } : student;
+      const students = existing
+        ? state.students.map((item) => item.id === existing.id ? savedStudent : item)
+        : [...state.students, savedStudent];
+      const priority = getStudentPriority(savedStudent);
+      const actions = existing
+        ? state.actions.map((action) =>
+            action.studentId === existing.id && action.status === "pending" && priority
+              ? { ...action, priority }
+              : action
+          )
+        : [...state.actions, newCheckIn(savedStudent, event.createdAt)];
       return {
         ...state,
-        students: [...state.students, student],
-        actions: [...state.actions, newCheckIn(student.id)],
+        students,
+        actions,
       };
     }
     case "selectOption": {
@@ -130,6 +161,7 @@ function sessionReducer(state: SessionState, event: SessionEvent): SessionState 
         actions: upsertAction(state.actions, {
           ...action,
           status: "completed",
+          completedAt: event.timestamp,
           completion: {
             studentName: student.name,
             studentNumber: student.studentId,
@@ -140,7 +172,7 @@ function sessionReducer(state: SessionState, event: SessionEvent): SessionState 
       };
     }
     case "updateActionStatus": {
-      const { id, status, completedOn } = event;
+      const { id, status, completedOn, completedAt } = event;
       const action = state.actions.find((item) => item.id === id);
       if (!action || action.status === status || (action.type === "check-in" && status === "completed")) return state;
       return {
@@ -150,6 +182,7 @@ function sessionReducer(state: SessionState, event: SessionEvent): SessionState 
           ...action,
           status,
           completedOn: status === "completed" ? completedOn : undefined,
+          completedAt: status === "completed" ? completedAt : undefined,
           completion: undefined,
         }),
       };
@@ -166,13 +199,27 @@ export function DemoStudentsProvider({ children }: { children: ReactNode }) {
   const [state, dispatch] = useReducer(sessionReducer, undefined, createSession);
 
   const addStudent = useCallback<DemoStudentsContextValue["addStudent"]>((input) => {
-    const id = input.id && !baseStudents.some((student) => student.id === input.id)
-      ? input.id
-      : `analyzed-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
+    const slug = `${input.name}-${input.program}-${input.year}`
+      .trim()
+      .toLocaleLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, "");
+    const normalizedId = normalizedStudentId(input.studentId);
+    const existing = state.students.find((student) =>
+      normalizedId
+        ? normalizedStudentId(student.studentId) === normalizedId
+        : input.id
+          ? student.id === input.id
+          : sameStudentFallback(student, input)
+    );
+    const studentId = input.studentId.trim() || existing?.studentId || `AN-${slug.toLocaleUpperCase() || "STUDENT"}`;
+    const id = existing?.id ?? input.id ?? `analyzed-${slug || "student"}`;
+    const createdAt = new Date().toISOString();
 
     const student: Student = {
       ...input,
       id,
+      studentId,
       initials: input.name
         .split(/\s+/)
         .map((part) => part[0])
@@ -189,6 +236,7 @@ export function DemoStudentsProvider({ children }: { children: ReactNode }) {
       lastUpdated: "Just now",
       advisor: advisors[Math.floor(Math.random() * advisors.length)],
       hostelResident: false,
+      supportPriority: input.supportPriority,
       timeline: [
         { week: "Week 1", label: "Analyzed via form entry", detail: `Attendance ${input.attendance_rate}%`, status: "stable" },
         { week: "Week 2", label: "Demo entry", detail: "Values entered by support staff", status: "watch" },
@@ -197,9 +245,9 @@ export function DemoStudentsProvider({ children }: { children: ReactNode }) {
       ],
     };
 
-    dispatch({ type: "saveStudent", student });
+    dispatch({ type: "saveStudent", student, createdAt });
     return id;
-  }, []);
+  }, [state.students]);
 
   const getById = useCallback(
     (id: string) => state.students.find((student) => student.id === id),
@@ -233,6 +281,7 @@ export function DemoStudentsProvider({ children }: { children: ReactNode }) {
         id,
         status,
         completedOn: new Intl.DateTimeFormat(undefined, { dateStyle: "medium" }).format(new Date()),
+        completedAt: new Date().toISOString(),
       }),
     };
   }, [state, getById, addStudent]);

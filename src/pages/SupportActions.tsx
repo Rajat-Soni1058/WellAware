@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { ArrowRight, CheckCircle2, ClipboardList, Eye, Inbox, RotateCcw } from "lucide-react";
-import { Button, Card, PageHeader, PriorityBadge, DisclaimerNote } from "@/components/ui";
+import { Button, Card, PageHeader, PriorityBadge, SemanticBadge, DisclaimerNote } from "@/components/ui";
 import { checkInOptionLabels, checkInRecordedHash, completedCheckInsHash } from "@/data/checkIns";
 import type { Student } from "@/data/students";
 import { useDemoStudents, type SessionSupportAction } from "@/store/demoStudents";
@@ -105,12 +105,12 @@ function ActionRow({
           </>
         ) : (
           <>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-400/10 px-2.5 py-1 text-[11.5px] font-semibold text-emerald-300">
+            <SemanticBadge tone="success" className="rounded-full px-2.5 py-1 text-[11.5px] font-semibold">
               <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
               Completed {completion ? (
                 <time dateTime={completion.timestamp}>{completionDate.format(new Date(completion.timestamp))}</time>
               ) : action.completedOn}
-            </span>
+            </SemanticBadge>
             <Button variant="ghost" size="sm" onClick={() => onStatusChange(action.id, "pending")} aria-label={`Reopen ${student.name}'s action`}>
               <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
               <span className="sr-only">Reopen</span>

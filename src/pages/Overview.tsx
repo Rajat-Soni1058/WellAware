@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { useEffect, useState } from "react";
 import { Activity, ArrowUpRight, BarChart3, HeartHandshake, Settings, Users } from "lucide-react";
 import { BackendStatus } from "@/components/BackendStatus";
 import { Brand } from "@/components/Brand";
@@ -16,11 +17,34 @@ const dashboardLinks = [
 export function Overview() {
   const { organizationName } = useDemoStudents();
   const hour = new Date().getHours();
-  const greeting = hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
+  const greeting =
+    hour >= 5 && hour < 12
+      ? "Good morning, Support Team!"
+      : hour >= 12 && hour < 17
+        ? "Good afternoon, Support Team!"
+        : "Good evening, Support Team!";
+  const [typedGreeting, setTypedGreeting] = useState("");
+
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setTypedGreeting(greeting);
+      return;
+    }
+
+    setTypedGreeting("");
+    let index = 0;
+    const timer = window.setInterval(() => {
+      index += 1;
+      setTypedGreeting(greeting.slice(0, index));
+      if (index >= greeting.length) window.clearInterval(timer);
+    }, 42);
+
+    return () => window.clearInterval(timer);
+  }, [greeting]);
 
   return (
     <>
-      <header className="border-b border-line/80 bg-shell/65">
+      <header className="border-b border-line/80 bg-white/90">
         <div className="mx-auto flex min-h-16 max-w-[1440px] flex-wrap items-center justify-between gap-x-4 gap-y-2 px-5 py-3 sm:px-8">
           <Brand />
           <BackendStatus />
@@ -35,10 +59,11 @@ export function Overview() {
           <h1 id="workspace-name" className="mt-3 break-words text-4xl font-bold leading-tight tracking-[-0.045em] text-ink sm:text-5xl lg:text-6xl">
             {organizationName}
           </h1>
-          <p className="mt-3 text-base font-medium text-ink motion-safe:animate-fade-up sm:text-lg" style={{ animationDelay: "100ms" }}>
-            {greeting}, Support Team!
+          <p className="mt-3 min-h-7 text-base font-medium text-ink sm:text-lg" aria-label={greeting}>
+            {typedGreeting}
+            {typedGreeting !== greeting && <span className="ml-0.5 inline-block h-[1em] w-px align-[-0.12em] bg-accent motion-safe:animate-pulse" aria-hidden="true" />}
           </p>
-          <p className="mt-1.5 text-sm leading-relaxed text-muted sm:text-[15px]">
+          <p className="mt-1.5 text-sm leading-relaxed text-muted motion-safe:animate-fade-up sm:text-[15px]" style={{ animationDelay: "100ms" }}>
             Intelligence for earlier, more meaningful support.
           </p>
         </section>
@@ -68,21 +93,21 @@ export function Overview() {
 
         <nav
           aria-label="Dashboard sections"
-          className="grid auto-rows-fr grid-cols-1 gap-[var(--card-gap)] [--card-gap:1rem] sm:grid-cols-2 sm:[--card-gap:1.25rem]"
+          className="grid auto-rows-fr grid-cols-1 gap-6 [--card-gap:1.5rem] sm:grid-cols-2 sm:gap-7"
         >
           {dashboardLinks.map(({ label, description, to, icon: Icon, index }) => (
             <Link
               key={to}
               to={to}
-              className="group min-w-0 rounded-2xl sm:last:col-span-2 sm:last:w-[calc((100%_-_var(--card-gap))_/_2)] sm:last:justify-self-center"
+              className="group min-w-0 rounded-2xl sm:last:col-span-2 sm:last:w-[calc((100%_-_1.75rem)_/_2)] sm:last:justify-self-center"
             >
-              <Card className="relative flex h-full min-h-28 items-center gap-3.5 px-4 py-5 pr-12 transition-[transform,background,border-color,box-shadow] duration-200 group-hover:border-accent/45 group-hover:bg-raised group-hover:shadow-card-hover group-focus-visible:border-accent/60 motion-safe:group-hover:-translate-y-0.5 sm:min-h-32 sm:gap-4 sm:px-5 sm:pr-14">
-                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-accent/20 bg-accent-soft text-accent shadow-glow sm:h-14 sm:w-14">
-                  <Icon className="h-6 w-6" aria-hidden="true" />
+              <Card className="relative flex h-full min-h-32 items-center gap-4 px-5 py-6 pr-14 transition-[transform,background,border-color,box-shadow] duration-200 group-hover:border-accent/45 group-hover:bg-raised group-hover:shadow-card-hover group-focus-visible:border-accent/60 motion-safe:group-hover:-translate-y-1 sm:min-h-36 sm:gap-5 sm:px-6 sm:pr-16">
+                <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl border border-accent/20 bg-accent-soft text-accent shadow-sm sm:h-16 sm:w-16">
+                  <Icon className="h-7 w-7" aria-hidden="true" />
                 </span>
                 <span className="min-w-0">
-                  <span className="block text-base font-semibold tracking-tight text-ink sm:text-[19px]">{label}</span>
-                  <span className="mt-1 block text-xs leading-relaxed text-muted sm:text-[13px]">{description}</span>
+                  <span className="block text-[17px] font-semibold tracking-tight text-ink sm:text-[20px]">{label}</span>
+                  <span className="mt-1.5 block text-[13px] leading-relaxed text-muted sm:text-[14px]">{description}</span>
                 </span>
                 <ArrowUpRight className="absolute right-4 top-4 h-4 w-4 text-accent/80 transition-colors group-hover:text-accent" aria-hidden="true" />
                 {index && (

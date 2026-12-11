@@ -37,12 +37,18 @@ export function useBackendStatus() {
   return { health, label };
 }
 
-export function BackendStatus() {
+export function BackendStatus({ variant = "default" }: { variant?: "default" | "sidebar" }) {
   const { health, label } = useBackendStatus();
   return (
     <span className={cn(
       "inline-flex items-center gap-2 rounded-full border px-2.5 py-1 text-[11px] font-semibold transition-colors",
-      health?.model_available ? "border-accent/25 bg-accent-soft text-accent" : "border-amber-400/30 bg-amber-400/10 text-amber-300",
+      variant === "sidebar"
+        ? health?.model_available
+          ? "border-emerald-300/40 bg-emerald-300/15 text-emerald-100"
+          : "border-amber-200/40 bg-amber-200/15 text-amber-100"
+        : health?.model_available
+          ? "border-accent/25 bg-accent-soft text-accent"
+          : "border-amber-400/30 bg-amber-400/10 text-amber-300",
     )} role="status">
       <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-current shadow-[0_0_8px_currentColor]" aria-hidden="true" />
       {label}

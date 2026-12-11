@@ -22,7 +22,7 @@ import {
 } from "recharts";
 import { Card, PageHeader, PriorityBadge, SectionLabel, DisclaimerNote } from "@/components/ui";
 import { chartCursorFill, chartTooltip, signalColors, useChartAnimation } from "@/components/chartTheme";
-import { directoryPriorities } from "@/data/students";
+import { getStudentPriority } from "@/data/students";
 import { hasMultipleEarlySignals, summarizeEarlySignal } from "@/data/earlySignals";
 import { useDemoStudents } from "@/store/demoStudents";
 import { cn } from "@/lib/utils";
@@ -140,8 +140,10 @@ export function EarlySignals() {
         </div>
 
         <div className="grid grid-cols-1 gap-4 px-6 pb-6 md:grid-cols-2 xl:grid-cols-3">
-          {multiSignal.map((student) => (
-            <Link
+          {multiSignal.map((student) => {
+            const priority = getStudentPriority(student);
+            return (
+              <Link
               key={student.id}
               to={`/students/${student.id}`}
               className="group rounded-2xl border border-line bg-surface p-4 shadow-card transition-all hover:-translate-y-0.5 hover:border-accent/25 hover:shadow-card-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
@@ -169,7 +171,7 @@ export function EarlySignals() {
                     <div className="text-[12px] text-muted">{student.studentId}</div>
                   </div>
                 </div>
-                {directoryPriorities[student.id] && <PriorityBadge level={directoryPriorities[student.id]} />}
+                {priority && <PriorityBadge level={priority} />}
               </div>
               <div className="mt-3.5 grid grid-cols-2 gap-2 text-[12px]">
                 <div className="rounded-lg bg-raised/60 px-2.5 py-1.5">
@@ -181,8 +183,9 @@ export function EarlySignals() {
                   <div className="font-semibold text-ink">{student.assignment_completion}%</div>
                 </div>
               </div>
-            </Link>
-          ))}
+              </Link>
+            );
+          })}
         </div>
 
         <div className="border-t border-line/70 px-6 py-4">

@@ -38,17 +38,17 @@ export function formatFeatureValue(feature: string, value: number | string): str
 }
 
 const explanationIcons: Record<string, { icon: typeof TrendingDown; tone: string }> = {
-  attendance_rate: { icon: CalendarX, tone: "bg-rose-400/10 text-rose-300" },
-  attendance_change: { icon: TrendingDown, tone: "bg-rose-400/10 text-rose-300" },
-  assignment_completion: { icon: ClipboardList, tone: "bg-amber-400/10 text-amber-300" },
-  missed_assignments: { icon: WalletCards, tone: "bg-amber-400/10 text-amber-300" },
-  average_grade: { icon: GraduationCap, tone: "bg-inset text-muted" },
-  grade_change: { icon: TrendingDown, tone: "bg-inset text-muted" },
-  late_submissions: { icon: CalendarClock, tone: "bg-amber-400/10 text-amber-300" },
-  engagement_score: { icon: HeartHandshake, tone: "bg-cyan-400/10 text-cyan-300" },
-  engagement_change: { icon: TrendingDown, tone: "bg-cyan-400/10 text-cyan-300" },
-  classes_missed: { icon: CalendarX, tone: "bg-rose-400/10 text-rose-300" },
-  signal: { icon: BookOpenCheck, tone: "bg-accent-soft text-accent" },
+  attendance_rate: { icon: CalendarX, tone: "bg-signal-danger-bg text-signal-danger" },
+  attendance_change: { icon: TrendingDown, tone: "bg-signal-danger-bg text-signal-danger" },
+  assignment_completion: { icon: ClipboardList, tone: "bg-signal-warning-bg text-signal-warning" },
+  missed_assignments: { icon: WalletCards, tone: "bg-signal-warning-bg text-signal-warning" },
+  average_grade: { icon: GraduationCap, tone: "bg-signal-neutral-bg text-signal-neutral" },
+  grade_change: { icon: TrendingDown, tone: "bg-signal-neutral-bg text-signal-neutral" },
+  late_submissions: { icon: CalendarClock, tone: "bg-signal-warning-bg text-signal-warning" },
+  engagement_score: { icon: HeartHandshake, tone: "bg-signal-info-bg text-signal-info" },
+  engagement_change: { icon: TrendingDown, tone: "bg-signal-info-bg text-signal-info" },
+  classes_missed: { icon: CalendarX, tone: "bg-signal-danger-bg text-signal-danger" },
+  signal: { icon: BookOpenCheck, tone: "bg-signal-info-bg text-signal-info" },
 };
 
 /**

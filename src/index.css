@@ -4,20 +4,40 @@
 
 @layer base {
   :root {
-    color-scheme: dark;
-    --canvas: 6 26 39;
-    --shell: 8 31 45;
-    --surface: 16 43 58;
-    --raised: 21 54 70;
-    --inset: 10 34 48;
-    --line: 36 74 86;
-    --line-strong: 54 98 109;
-    --ink: 234 242 245;
-    --copy: 174 193 203;
-    --muted: 145 166 179;
-    --accent: 94 234 212;
-    --accent-strong: 45 212 191;
-    --accent-soft: 19 59 64;
+    color-scheme: light;
+    --canvas: 243 246 250;
+    --shell: 38 52 66;
+    --surface: 255 255 255;
+    --raised: 247 250 253;
+    --inset: 234 240 247;
+    --line: 223 230 239;
+    --line-strong: 203 213 225;
+    --ink: 23 59 101;
+    --copy: 51 65 85;
+    --muted: 100 116 139;
+    --accent: 37 99 235;
+    --accent-strong: 29 78 216;
+    --accent-soft: 234 240 247;
+    --wellbeing: 13 148 136;
+    --wellbeing-soft: 229 245 242;
+    --success: 5 150 105;
+    --warning: 217 119 6;
+    --high-priority: 220 71 103;
+    --signal-danger: 153 27 27;
+    --signal-danger-border: 185 28 28;
+    --signal-danger-bg: 254 242 242;
+    --signal-warning: 146 64 14;
+    --signal-warning-border: 180 83 9;
+    --signal-warning-bg: 255 251 235;
+    --signal-success: 22 101 52;
+    --signal-success-border: 21 128 61;
+    --signal-success-bg: 240 253 244;
+    --signal-info: 30 64 175;
+    --signal-info-border: 37 99 235;
+    --signal-info-bg: 239 246 255;
+    --signal-neutral: 51 65 85;
+    --signal-neutral-border: 100 116 139;
+    --signal-neutral-bg: 241 245 249;
   }
 
   * {
@@ -48,16 +68,24 @@
 }
 
 @layer components {
+  .page-content {
+    --copy: 38 59 80;
+    --muted: 82 101 122;
+    --line: 215 224 234;
+    --line-strong: 196 208 221;
+  }
+
   .workspace-backdrop {
     background:
-      radial-gradient(ellipse at 50% 0%, rgb(var(--accent-strong) / .08), transparent 46rem),
+      radial-gradient(ellipse at 50% 0%, rgb(var(--accent) / .06), transparent 46rem),
       rgb(var(--canvas));
   }
 
   .login-backdrop {
     background:
-      radial-gradient(ellipse at 50% 30%, rgb(var(--accent-strong) / .11), transparent 32rem),
-      linear-gradient(145deg, rgb(var(--canvas)), rgb(var(--shell)));
+      radial-gradient(ellipse at 12% 18%, rgb(var(--accent) / .12), transparent 30rem),
+      radial-gradient(ellipse at 88% 82%, rgb(var(--wellbeing) / .10), transparent 28rem),
+      linear-gradient(145deg, rgb(244 248 253), rgb(229 238 248));
   }
 
   .signal-grid {

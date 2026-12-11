@@ -11,7 +11,7 @@ import {
   Sparkles,
   TriangleAlert,
 } from "lucide-react";
-import { Button, Card, LinkButton, PageHeader, SectionLabel } from "@/components/ui";
+import { Button, Card, LinkButton, PageHeader, SectionLabel, SemanticBadge } from "@/components/ui";
 import { SourceBadge } from "@/components/SourceBadge";
 import { ExplanationCard } from "@/components/ExplanationCard";
 import { explanationLabel, predictSupportPriority, MlApiError } from "@/services/mlApi";
@@ -239,11 +239,12 @@ export function Analyze() {
     const name = form.name.trim() || "Analyzed Student";
     const id = addStudent({
       name,
-      studentId: form.studentId.trim() || `AN-${Math.floor(1000 + Math.random() * 9000)}`,
+      studentId: form.studentId.trim(),
       program: form.program || "B.Tech • Computer Science",
       year: Number(form.year) || 1,
       email: "demo@university.example",
       ...signalsToPayload(form),
+      supportPriority: state.result.prediction,
     });
     setSavedId(id);
     setSavedName(name);
@@ -456,23 +457,19 @@ export function Analyze() {
                   <span
                     className={cn(
                       "text-[36px] font-bold leading-none tracking-[-0.02em]",
-                      state.result.prediction === "HIGH" && "text-rose-300",
-                      state.result.prediction === "MEDIUM" && "text-amber-300",
-                      state.result.prediction === "LOW" && "text-emerald-300"
+                      state.result.prediction === "HIGH" && "text-signal-danger",
+                      state.result.prediction === "MEDIUM" && "text-signal-warning",
+                      state.result.prediction === "LOW" && "text-signal-success"
                     )}
                   >
                     {state.result.prediction}
                   </span>
-                  <span
-                    className={cn(
-                      "rounded-full px-2.5 py-0.5 text-[11px] font-semibold",
-                      state.result.prediction === "HIGH" && "bg-rose-400/10 text-rose-300",
-                      state.result.prediction === "MEDIUM" && "bg-amber-400/10 text-amber-300",
-                      state.result.prediction === "LOW" && "bg-emerald-400/10 text-emerald-300"
-                    )}
+                  <SemanticBadge
+                    tone={state.result.prediction === "HIGH" ? "danger" : state.result.prediction === "MEDIUM" ? "warning" : "success"}
+                    className="rounded-full px-2.5 py-0.5 text-[11px] font-semibold"
                   >
                     Assistive model output
-                  </span>
+                  </SemanticBadge>
                 </div>
                 <p className="mt-2 max-w-lg text-[13px] leading-relaxed text-copy">
                   {state.result.summary}

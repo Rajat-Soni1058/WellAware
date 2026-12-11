@@ -1,16 +1,16 @@
 import { useSyncExternalStore } from "react";
 
 export const signalColors = {
-  attendance: "#F698A8",
-  assignments: "#F1BF74",
-  grades: "#5EEAD4",
-  engagement: "#7CC9F5",
-  missed: "#9AB8C5",
-  late: "#EEA77F",
+  attendance: "#C2415D",
+  assignments: "#B45309",
+  grades: "#0D9488",
+  engagement: "#2563EB",
+  missed: "#475569",
+  late: "#9A3412",
 };
 
 export const priorityColors: Record<string, string> = {
-  Low: "#6EE7AD",
+  Low: "#15803D",
   Medium: signalColors.assignments,
   High: signalColors.attendance,
 };
@@ -20,7 +20,7 @@ export const chartTooltip = {
     backgroundColor: "rgb(var(--inset))",
     borderRadius: 12,
     border: "1px solid rgb(var(--line-strong))",
-    boxShadow: "0 8px 24px rgb(0 9 16 / .35)",
+    boxShadow: "0 8px 24px rgb(23 59 101 / .14)",
     color: "rgb(var(--ink))",
     fontSize: 12,
     maxWidth: "min(220px, 70vw)",

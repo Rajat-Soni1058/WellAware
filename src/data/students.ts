@@ -22,6 +22,7 @@ export interface StudentFeatures {
 
 export interface Student extends StudentFeatures {
   id: string;
+  supportPriority?: PriorityLevel;
   name: string;
   studentId: string;
   program: string;
@@ -425,6 +426,18 @@ export const directoryPriorities: Record<string, PriorityLevel> = {
   tara: "LOW",
   rohan: "MEDIUM",
 };
+
+export function getStudentPriority(student: Pick<Student, "id" | "supportPriority">): PriorityLevel | undefined {
+  return student.supportPriority ?? directoryPriorities[student.id];
+}
+
+export function getStudentIdentity(student: Pick<Student, "id" | "studentId" | "name" | "program" | "year">): string {
+  const studentId = student.studentId.trim().toLocaleLowerCase();
+  if (studentId) return `student-id:${studentId}`;
+  const id = student.id.trim().toLocaleLowerCase();
+  if (id) return `id:${id}`;
+  return `name:${student.name.trim().toLocaleLowerCase()}|${student.program.trim().toLocaleLowerCase()}|${student.year}`;
+}
 
 export interface SupportAction {
   id: string;

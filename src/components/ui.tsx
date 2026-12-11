@@ -30,11 +30,11 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 const buttonVariants: Record<ButtonVariant, string> = {
   primary:
-    "bg-accent-strong text-canvas hover:bg-accent active:bg-accent-strong/80 shadow-sm hover:shadow-glow",
+    "bg-accent text-white hover:bg-accent-strong active:bg-accent-strong/90 shadow-sm hover:shadow-glow",
   secondary:
     "bg-inset text-ink border border-line-strong hover:bg-raised hover:border-accent/45 active:bg-surface",
   ghost: "bg-transparent text-copy hover:bg-raised hover:text-ink",
-  danger: "bg-rose-600 text-ink hover:bg-rose-700 active:bg-rose-800 shadow-sm",
+  danger: "bg-rose-600 text-white hover:bg-rose-700 active:bg-rose-800 shadow-sm",
 };
 
 const buttonSizes: Record<ButtonSize, string> = {
@@ -94,9 +94,9 @@ export function LinkButton({ to, children, variant = "primary", size = "md", cla
 /* ------------------------------ Priority badge ----------------------------- */
 
 const priorityStyles: Record<PriorityLevel, { badge: string; dot: string }> = {
-  LOW: { badge: "bg-emerald-400/10 text-emerald-300 border-emerald-400/30", dot: "bg-emerald-400" },
-  MEDIUM: { badge: "bg-amber-400/10 text-amber-300 border-amber-400/30", dot: "bg-amber-400" },
-  HIGH: { badge: "bg-rose-400/10 text-rose-300 border-rose-400/30", dot: "bg-rose-400" },
+  LOW: { badge: "bg-signal-success-bg text-signal-success border-signal-success-border", dot: "bg-signal-success-border" },
+  MEDIUM: { badge: "bg-signal-warning-bg text-signal-warning border-signal-warning-border", dot: "bg-signal-warning-border" },
+  HIGH: { badge: "bg-signal-danger-bg text-signal-danger border-signal-danger-border", dot: "bg-signal-danger-border" },
 };
 
 export function PriorityBadge({ level, className }: { level: PriorityLevel; className?: string }) {
@@ -104,7 +104,7 @@ export function PriorityBadge({ level, className }: { level: PriorityLevel; clas
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold tracking-wide",
+        "inline-flex items-center gap-1.5 rounded-md border px-2 py-1 text-[11px] font-semibold tracking-wide",
         s.badge,
         className
       )}
@@ -127,9 +127,9 @@ export function TrendIndicator({
   className?: string;
 }) {
   const styles = {
-    down: "text-rose-300",
-    up: "text-emerald-300",
-    flat: "text-muted",
+    down: "text-signal-danger",
+    up: "text-signal-success",
+    flat: "text-signal-neutral",
   } as const;
   const Icon = direction === "down" ? TrendingDown : direction === "up" ? TrendingUp : Minus;
   return (
@@ -216,20 +216,47 @@ export function PageHeader({
 
 /* ------------------------------ Signal helpers ----------------------------- */
 
-export function SignalChip({ children }: { children: React.ReactNode }) {
+type BadgeTone = "danger" | "warning" | "success" | "info" | "neutral";
+
+const badgeToneStyles: Record<BadgeTone, string> = {
+  danger: "border-signal-danger-border bg-signal-danger-bg text-signal-danger",
+  warning: "border-signal-warning-border bg-signal-warning-bg text-signal-warning",
+  success: "border-signal-success-border bg-signal-success-bg text-signal-success",
+  info: "border-signal-info-border bg-signal-info-bg text-signal-info",
+  neutral: "border-signal-neutral-border bg-signal-neutral-bg text-signal-neutral",
+};
+
+export function SemanticBadge({
+  children,
+  tone,
+  className,
+}: {
+  children: React.ReactNode;
+  tone: BadgeTone;
+  className?: string;
+}) {
   return (
-    <span className="inline-flex items-center rounded-md bg-inset px-2 py-1 text-[12.5px] font-medium text-copy">
+    <span className={cn(
+      "inline-flex max-w-full items-center gap-1.5 rounded-md border px-2 py-1 text-[12px] font-medium leading-4",
+      badgeToneStyles[tone],
+      className
+    )}>
       {children}
     </span>
   );
 }
 
+export function SignalChip({ children }: { children: React.ReactNode }) {
+  const tone = typeof children === "string" && children.includes("↓") ? "danger" : "neutral";
+  return <SemanticBadge tone={tone}>{children}</SemanticBadge>;
+}
+
 export function SignalWarningChip({ children }: { children: React.ReactNode }) {
   return (
-    <span className="inline-flex items-center gap-1 rounded-md bg-rose-400/10 px-2 py-1 text-[12.5px] font-medium text-rose-300">
+    <SemanticBadge tone="danger">
       <AlertTriangle className="h-3 w-3" aria-hidden="true" />
       {children}
-    </span>
+    </SemanticBadge>
   );
 }
 
