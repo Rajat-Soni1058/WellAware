@@ -1,0 +1,177 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: dark;
+    --canvas: 6 26 39;
+    --shell: 8 31 45;
+    --surface: 16 43 58;
+    --raised: 21 54 70;
+    --inset: 10 34 48;
+    --line: 36 74 86;
+    --line-strong: 54 98 109;
+    --ink: 234 242 245;
+    --copy: 174 193 203;
+    --muted: 145 166 179;
+    --accent: 94 234 212;
+    --accent-strong: 45 212 191;
+    --accent-soft: 19 59 64;
+  }
+
+  * {
+    @apply border-line;
+  }
+
+  html {
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    @apply bg-canvas font-sans text-ink;
+  }
+
+  ::selection {
+    @apply bg-accent/25 text-ink;
+  }
+
+  :focus-visible {
+    outline: 2px solid rgb(var(--accent));
+    outline-offset: 2px;
+  }
+
+  :is(input:not([type="range"]), select, textarea):focus-visible {
+    box-shadow: 0 0 0 3px rgb(var(--accent) / .22);
+  }
+}
+
+@layer components {
+  .workspace-backdrop {
+    background:
+      radial-gradient(ellipse at 50% 0%, rgb(var(--accent-strong) / .08), transparent 46rem),
+      rgb(var(--canvas));
+  }
+
+  .login-backdrop {
+    background:
+      radial-gradient(ellipse at 50% 30%, rgb(var(--accent-strong) / .11), transparent 32rem),
+      linear-gradient(145deg, rgb(var(--canvas)), rgb(var(--shell)));
+  }
+
+  .signal-grid {
+    background-image:
+      linear-gradient(to right, rgb(var(--line) / .55) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(var(--line) / .55) 1px, transparent 1px);
+    background-size: 48px 20px;
+    mask-image: linear-gradient(to right, transparent, black 13%, black 87%, transparent);
+  }
+
+  .signal-range {
+    @apply h-5 w-full min-w-0 cursor-pointer appearance-none bg-transparent accent-accent;
+  }
+
+  .signal-range::-webkit-slider-runnable-track {
+    @apply h-1.5 rounded-full border border-accent/25 bg-accent-soft;
+  }
+
+  .signal-range::-moz-range-track {
+    @apply h-1.5 rounded-full border border-accent/25 bg-accent-soft;
+  }
+
+  .signal-range::-webkit-slider-thumb {
+    @apply -mt-1.5 h-4 w-4 appearance-none rounded-full border-2 border-canvas bg-accent shadow-glow;
+  }
+
+  .signal-range::-moz-range-thumb {
+    @apply h-3 w-3 rounded-full border-2 border-canvas bg-accent shadow-glow;
+  }
+}
+
+@layer utilities {
+  .scrollbar-thin {
+    scrollbar-width: thin;
+    scrollbar-color: rgb(var(--line-strong)) transparent;
+  }
+  .scrollbar-thin::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  .scrollbar-thin::-webkit-scrollbar-thumb {
+    background: rgb(var(--line-strong));
+    border-radius: 999px;
+  }
+  .scrollbar-thin::-webkit-scrollbar-track {
+    background: transparent;
+  }
+}
+
+/* Recharts polish */
+.recharts-responsive-container {
+  overflow-x: clip;
+}
+
+.recharts-cartesian-axis-tick text {
+  font-size: 11px;
+  fill: rgb(var(--muted));
+}
+.recharts-cartesian-grid line {
+  stroke: rgb(var(--line));
+}
+
+.recharts-legend-item-text {
+  color: rgb(var(--copy)) !important;
+}
+
+.student-directory {
+  container: student-directory / inline-size;
+}
+
+.student-directory td {
+  overflow-wrap: anywhere;
+}
+
+@container student-directory (min-width: 54.01rem) {
+  .student-directory td[data-label="Student ID"],
+  .student-directory td[data-label="Trend"] {
+    min-width: 7rem;
+  }
+}
+
+@container student-directory (max-width: 54rem) {
+  .student-directory thead {
+    @apply sr-only;
+  }
+
+  .student-directory table, .student-directory tbody {
+    @apply block w-full;
+  }
+
+  .student-directory tbody tr {
+    @apply grid grid-cols-2 gap-x-4 gap-y-3 px-4 py-4;
+  }
+
+  .student-directory td {
+    @apply min-w-0 p-0;
+  }
+
+  .student-directory td:first-child,
+  .student-directory td[data-label="Key signals"] {
+    @apply col-span-2;
+  }
+
+  .student-directory td[data-label]::before {
+    content: attr(data-label);
+    @apply mb-1 block text-[10px] font-semibold uppercase tracking-wide text-muted;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
