@@ -105,11 +105,19 @@ function usePredictionContext() {
 
 export function StudentProfile() {
   const { id } = useParams<{ id: string }>();
-  const { getById } = useDemoStudents();
+  const { getById, updateStudentPriority } = useDemoStudents();
   const student = getById(id ?? "");
   const { notifyPrediction } = useNotifications();
 
   const { state, refresh } = usePrediction(student);
+  const studentId = student?.id;
+  const currentPrediction = state.status === "done" ? state.result.prediction : undefined;
+
+  useEffect(() => {
+    if (studentId && currentPrediction) {
+      updateStudentPriority(studentId, currentPrediction);
+    }
+  }, [studentId, currentPrediction, updateStudentPriority]);
 
   // Fire a notification when the ACTUAL ML API returns HIGH or MEDIUM for this
   // student. One alert per prediction per session; LOW is intentionally silent.

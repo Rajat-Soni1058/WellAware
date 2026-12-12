@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { useEffect, useState } from "react";
-import { Activity, ArrowUpRight, BarChart3, HeartHandshake, Settings, Users } from "lucide-react";
+import { Activity, ArrowUpRight, BarChart3, Bot, HeartHandshake, Settings, Users } from "lucide-react";
 import { BackendStatus } from "@/components/BackendStatus";
 import { Brand } from "@/components/Brand";
 import { Card } from "@/components/ui";
@@ -51,7 +51,7 @@ export function Overview() {
         </div>
       </header>
 
-      <div className="mx-auto max-w-[1080px] px-5 pb-10 pt-9 sm:px-8 sm:pt-12">
+      <div className="mx-auto max-w-[1080px] px-5 pb-28 pt-9 sm:px-8 sm:pb-10 sm:pt-12">
         <section aria-labelledby="workspace-name" className="text-center motion-safe:animate-fade-up">
           <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-accent sm:text-[11px]">
             Intelligent Support Workspace
@@ -118,6 +118,19 @@ export function Overview() {
           ))}
         </nav>
       </div>
+
+      <Link
+        to="/assistant"
+        aria-label="Open WellAware AI Assistant"
+        className="group fixed bottom-4 right-4 z-40 flex flex-col items-center gap-1.5 rounded-2xl bg-white/95 p-2 text-center shadow-card ring-1 ring-line backdrop-blur transition-transform duration-200 hover:-translate-y-1 hover:shadow-card-hover motion-safe:animate-fade-up sm:bottom-6 sm:right-6"
+      >
+        <span className="flex h-12 w-12 items-center justify-center rounded-full bg-accent text-white shadow-sm transition-transform duration-200 group-hover:scale-105 sm:h-14 sm:w-14">
+          <Bot className="h-6 w-6 sm:h-7 sm:w-7" aria-hidden="true" />
+        </span>
+        <span className="whitespace-nowrap text-[10px] font-semibold text-accent sm:text-[11px]">
+          WellAware AI Assistant
+        </span>
+      </Link>
     </>
   );
 }

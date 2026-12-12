@@ -19,6 +19,10 @@ The React frontend in [`src/`](src/) sends ten numeric signals to FastAPI at `PO
 
 Use [API health](http://127.0.0.1:8000/health) to check model readiness or [Swagger](http://127.0.0.1:8000/docs) to try the API.
 
+## WellAware AI Assistant
+
+The dashboard assistant sends messages to the backend `POST /chat` endpoint. Configure `AI_URL`, `AI_PROVIDER`, and `AI_API_KEY` in the project-root `.env` file. `AI_PROVIDER` is `openai` or `gemini`; OpenAI-compatible Chat Completions also require `AI_MODEL`. Set `AI_URL` to the complete chat-completions endpoint for OpenAI-compatible services or the complete `generateContent` endpoint for Gemini. The assistant remains available with a configuration notice until its required settings are provided. API keys are read only by the backend and must not use a `VITE_` prefix.
+
 ## Setup and startup
 
 Install Node.js 20 or later and 64-bit Python 3.12 or 3.11. Open PowerShell in the `servicenow_hackathon` project folder.

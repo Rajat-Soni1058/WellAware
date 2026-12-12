@@ -18,6 +18,9 @@ export interface SessionSupportAction extends Omit<SupportAction, "priority"> {
 interface DemoStudentsContextValue {
   organizationName: string | null;
   signIn: (organizationName: string) => void;
+  resetDemoData: () => void;
+  signOut: () => void;
+  updateStudentPriority: (studentId: string, priority: PriorityLevel) => void;
   /** All students: seeded demo data + students added at runtime via Analyze Student. */
   allStudents: Student[];
   /** Look up a student by id across seeded + runtime-added students. */
@@ -45,6 +48,9 @@ interface SessionState {
 
 type SessionEvent =
   | { type: "signIn"; organizationName: string }
+  | { type: "resetDemoData" }
+  | { type: "signOut" }
+  | { type: "updateStudentPriority"; studentId: string; priority: PriorityLevel }
   | { type: "saveStudent"; student: Student; createdAt: string }
   | { type: "selectOption"; studentId: string; option: CheckInOption | null }
   | { type: "recordCheckIn"; studentId: string; timestamp: string }
@@ -111,6 +117,20 @@ function prepareCheckIn(state: SessionState, studentId: string) {
 
 function sessionReducer(state: SessionState, event: SessionEvent): SessionState {
   switch (event.type) {
+    case "resetDemoData":
+      return { ...createSession(), organizationName: state.organizationName };
+    case "signOut":
+      return createSession();
+    case "updateStudentPriority": {
+      const student = state.students.find((item) => item.id === event.studentId);
+      if (!student || getStudentPriority(student) === event.priority) return state;
+      return {
+        ...state,
+        students: state.students.map((item) =>
+          item.id === event.studentId ? { ...item, supportPriority: event.priority } : item
+        ),
+      };
+    }
     case "signIn":
       return event.organizationName ? { ...state, organizationName: event.organizationName } : state;
     case "saveStudent": {
@@ -254,12 +274,20 @@ export function DemoStudentsProvider({ children }: { children: ReactNode }) {
     [state.students]
   );
 
+  const updateStudentPriority = useCallback<DemoStudentsContextValue["updateStudentPriority"]>(
+    (studentId, priority) => dispatch({ type: "updateStudentPriority", studentId, priority }),
+    []
+  );
+
   const value = useMemo<DemoStudentsContextValue>(() => {
     const pendingCheckIns = state.actions.filter((action) => action.type === "check-in" && action.status === "pending");
     const pendingIds = new Set(pendingCheckIns.map((action) => action.studentId));
     return {
       organizationName: state.organizationName,
       signIn: (organizationName) => dispatch({ type: "signIn", organizationName: organizationName.trim() }),
+      resetDemoData: () => dispatch({ type: "resetDemoData" }),
+      signOut: () => dispatch({ type: "signOut" }),
+      updateStudentPriority,
       allStudents: state.students,
       getById,
       addStudent,
@@ -284,7 +312,7 @@ export function DemoStudentsProvider({ children }: { children: ReactNode }) {
         completedAt: new Date().toISOString(),
       }),
     };
-  }, [state, getById, addStudent]);
+  }, [state, getById, addStudent, updateStudentPriority]);
 
   return <DemoStudentsContext.Provider value={value}>{children}</DemoStudentsContext.Provider>;
 }

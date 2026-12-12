@@ -85,13 +85,19 @@ export function Insights() {
     const priorityCounts = students.reduce(
       (counts, student) => {
         const priority = getStudentPriority(student);
-        if (priority) counts[priority] += 1;
+        if (priority === "LOW" || priority === "MEDIUM" || priority === "HIGH") {
+          counts[priority] += 1;
+        } else {
+          counts.unclassified += 1;
+        }
         return counts;
       },
-      { LOW: 0, MEDIUM: 0, HIGH: 0 }
+      { LOW: 0, MEDIUM: 0, HIGH: 0, unclassified: 0 }
     );
+    const classifiedStudentCount = priorityCounts.LOW + priorityCounts.MEDIUM + priorityCounts.HIGH;
     return {
       priorityCounts,
+      classifiedStudentCount,
       needingAttention: priorityCounts.HIGH + priorityCounts.MEDIUM,
       completedCheckIns: completedCheckIns.length,
       averageDays: averageCheckInDays(completedCheckIns),
@@ -120,7 +126,7 @@ export function Insights() {
     [completedCheckIns, followUps]
   );
   const hasWorkloadActivity = workloadData.length > 0;
-  const hasPriorityData = students.length > 0;
+  const hasPriorityData = kpis.classifiedStudentCount > 0;
 
   return (
     <div className="mx-auto max-w-[1320px]">
@@ -209,6 +215,11 @@ export function Insights() {
         <h2 className="mt-1 text-[16.5px] font-bold tracking-[-0.01em] text-ink">
           Current cohort snapshot
         </h2>
+        {kpis.priorityCounts.unclassified > 0 && (
+          <p className="mt-1 text-[12px] leading-relaxed text-signal-warning">
+            {kpis.priorityCounts.unclassified} of {students.length} unique students have no valid support priority and are not included in this distribution.
+          </p>
+        )}
         {hasPriorityData ? (
           <div className="mt-2 h-[240px]">
             <ResponsiveContainer width="100%" height="100%">
@@ -240,7 +251,7 @@ export function Insights() {
           </div>
         ) : (
           <div className="mt-2 flex h-[240px] items-center justify-center rounded-xl border border-dashed border-line-strong bg-raised px-4 text-center text-[13px] text-muted">
-            No student records available.
+            {students.length > 0 ? "No valid support priority values available." : "No student records available."}
           </div>
         )}
       </Card>

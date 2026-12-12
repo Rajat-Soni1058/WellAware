@@ -7,7 +7,9 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from fastapi.responses import JSONResponse
 
+from backend.api.chat_routes import router as chat_router
 from backend.api.routes import router
+from backend.chat_schemas import ChatRequest
 from backend.config import Settings
 from backend.ml.model_loader import load_model
 from backend.schemas import PredictionRequest
@@ -53,7 +55,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     async def validation_error(_request: Request, error: RequestValidationError):
         # Invalid field names and values can contain personal data. Echo only known fields.
         detail = []
-        fields = PredictionRequest.model_fields
+        fields = {**PredictionRequest.model_fields, **ChatRequest.model_fields}
         for issue in error.errors():
             field = next((part for part in issue["loc"][1:] if part in fields), None)
             detail.append({
@@ -64,6 +66,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         return JSONResponse(status_code=422, content={"detail": detail})
 
     app.include_router(router)
+    app.include_router(chat_router)
     return app
 
 

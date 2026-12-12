@@ -474,12 +474,6 @@ export const checkInLog: { id: string; count: number }[] = [
   { id: "week-4", count: 18 },
 ];
 
-export const priorityDistribution = [
-  { name: "Low", value: 247, color: "#059669" },
-  { name: "Medium", value: 31, color: "#D97706" },
-  { name: "High", value: 12, color: "#E11D48" },
-];
-
 export const signalTrends = [
   { week: "W1", attendance: 22, assignments: 18, grades: 12, engagement: 26 },
   { week: "W2", attendance: 25, assignments: 20, grades: 14, engagement: 29 },

@@ -167,9 +167,9 @@ export function CheckIn() {
           </div>
 
           {/* Support services */}
-          {(selected === "explore" || selected === "advisor") && (
+          {selected === "explore" && (
             <div className="animate-fade-up mt-7">
-              <SectionLabel>Support options at Central University</SectionLabel>
+              <SectionLabel>SUPPORT OPTIONS</SectionLabel>
               <div className="mt-3.5 grid grid-cols-1 gap-3 sm:grid-cols-2">
                 {services.map((s) => (
                   <div key={s.name} className="rounded-2xl border border-line bg-surface p-4 transition-shadow hover:shadow-card-hover">

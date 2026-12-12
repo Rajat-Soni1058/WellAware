@@ -12,6 +12,7 @@ import {
 import { cn } from "@/lib/utils";
 import { BackendStatus } from "@/components/BackendStatus";
 import { Brand } from "@/components/Brand";
+import { useDemoStudents } from "@/store/demoStudents";
 
 const navigation = [
   { to: "/", label: "Dashboard", icon: LayoutDashboard, end: true },
@@ -24,6 +25,7 @@ const navigation = [
 
 export function AppLayout() {
   const location = useLocation();
+  const { organizationName } = useDemoStudents();
 
   if (location.pathname === "/") {
     return (
@@ -100,7 +102,9 @@ export function AppLayout() {
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-[13px] font-semibold text-white">Support Team</span>
-                <span className="block truncate text-[11px] text-[#D1DCE6]">Central University</span>
+                <span className="block truncate text-[11px] text-[#D1DCE6]" title={organizationName ?? undefined}>
+                  {organizationName}
+                </span>
               </span>
               <ChevronDown className="h-4 w-4 text-[#D1DCE6]" aria-hidden="true" />
             </button>

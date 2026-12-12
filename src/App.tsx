@@ -12,6 +12,7 @@ import { Settings } from "@/pages/Settings";
 import { Privacy } from "@/pages/Privacy";
 import { NotFound } from "@/pages/NotFound";
 import { Login } from "@/pages/Login";
+import { Assistant } from "@/pages/Assistant";
 import { useDemoStudents } from "@/store/demoStudents";
 
 export default function App() {
@@ -20,6 +21,7 @@ export default function App() {
   return (
     <Routes>
       <Route path="login" element={organizationName ? <Navigate to="/" replace /> : <Login onSignIn={signIn} />} />
+      <Route path="assistant" element={organizationName ? <Assistant /> : <Navigate to="/login" replace />} />
       <Route element={organizationName ? <AppLayout /> : <Navigate to="/login" replace />}>
         <Route index element={<Overview />} />
         <Route path="students" element={<Students />} />
